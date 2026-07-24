@@ -39,6 +39,8 @@
 .toolbar {
   display: flex;
   justify-content: space-between;
+  gap: 20px;
+  align-items: center;
 }
 .toolbar-controls {
   display: flex;
@@ -135,10 +137,116 @@ tbody tr:hover {
   color: var(--inactive-fg);
 }
 .badge-pendente {
-  background-color: var(--pending-bg); 
+  background-color: var(--pending-bg);
   color: var(--pending-fg);
 }
 .badge-bloqueado {
   background-color: var(--blocked-bg);
   color: var(--blocked-fg);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  color: white;
+  font-weight: 600;
+  background-color: cornflowerblue;
+
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn:hover {
+  opacity: 0.9;
+  border-color: #999;
+}
+.btn-editar {
+  background-color: var(--pending-bg);
+  color: var(--pending-fg);
+}
+.btn-excluir {
+  background-color: var(--blocked-bg);
+  color: var(--blocked-fg);
+}
+.btn-novo {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.header-controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: white;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 480px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.header-modal {
+  padding: 20px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f8fafc;
+}
+
+.btn-close-top {
+  background: none;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+}
+
+.btn-close-top:hover {
+  background-color: #fee2e2;
+}
+
+.form-content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-content input,
+.form-content select {
+  padding: 14px 12px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 15px;
+  transition: all 0.2s;
+}
+
+.form-content input:focus,
+.form-content select:focus {
+  border-color: #3b82f6;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
