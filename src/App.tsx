@@ -99,12 +99,14 @@ function Filters({
   busca,
   setBusca,
   statusFiltro,
+  totalClientes,
   setStatusFiltro,
   filtrados,
 }: {
   busca: string;
   setBusca: (value: string) => void;
   statusFiltro: Status | "Todos";
+  totalClientes: number;
   setStatusFiltro: (value: Status | "Todos") => void;
   filtrados: Cliente[];
 }) {
@@ -136,7 +138,7 @@ function Filters({
 
         <div className="toolbar-count">
           Mostrando <strong>{filtrados.length}</strong> de{" "}
-          {clientesIniciais.length} clientes
+          <strong>{totalClientes}</strong> clientes
         </div>
       </div>
     </>
@@ -153,6 +155,7 @@ function App() {
   //a ideia aqui vai ser: undefined = fechado, null = aberto para criar um novo cliente, cliente = editando cliente existente
   const [editing, setEditing] = useState<Cliente | null | undefined>(undefined);
   const [formData, setFormData] = useState<Partial<Cliente>>({});
+  const [clientes, setClientes] = useState<Cliente[]>(clientesIniciais);
 
   const isModalOpen = editing !== undefined;
 
@@ -169,6 +172,12 @@ function App() {
   const handleCloseModal = () => {
     setEditing(undefined);
     setFormData({});
+    setToDelete(null);
+  };
+
+  const handleDelete = (clienteParaDeletar: Cliente) => {
+    setClientes(clientes.filter((c) => c.id !== clienteParaDeletar.id));
+    setToDelete(null);
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -187,17 +196,32 @@ function App() {
         cidade: formData.cidade,
         status: formData.status as Status,
         totalGasto: formData.totalGasto || 0,
-      };
+      };  
 
+      setClientes([...clientes, novo]);
       console.log("novo cliente criado:", novo.nome);
     } else {
+      const atualizado: Cliente = {
+        ...editing,
+        nome: formData.nome,
+        idade: formData.idade || editing.idade,
+        cidade: formData.cidade,
+        status: formData.status as Status,
+        totalGasto: formData.totalGasto || editing.totalGasto,
+      };
+
+      setClientes(
+        clientes.map((cliente) =>
+          cliente.id === atualizado.id ? atualizado : cliente,
+        ),
+      );
       console.log("cliente editado...");
     }
     handleCloseModal();
   };
 
   const [statusFiltro, setStatusFiltro] = useState<Status | "Todos">("Todos");
-  const filtrados = clientesIniciais.filter((cliente) => {
+  const filtrados = clientes?.filter((cliente) => {
     const nomeMatch = cliente.nome.toLowerCase().includes(busca.toLowerCase());
     const statusMatch =
       statusFiltro === "Todos" || cliente.status === statusFiltro;
@@ -217,8 +241,9 @@ function App() {
             statusFiltro={statusFiltro}
             setStatusFiltro={setStatusFiltro}
             filtrados={filtrados}
+            totalClientes={clientes.length}
           />
-          <button className="btn btn-novo" onClick={() => setEditing(null)}>
+          <button className="btn btn-novo" onClick={handleOpenCreate}>
             <Plus />
             <span>Novo Cliente</span>
           </button>
@@ -237,7 +262,7 @@ function App() {
               </tr>
             </thead>
             <tbody>
-              {filtrados.map((cliente) => (
+              {filtrados?.map((cliente) => (
                 <tr key={cliente.id}>
                   <td>{cliente.id}</td>
                   <td>{cliente.nome}</td>
@@ -252,7 +277,7 @@ function App() {
                   <td>
                     <div className="actions">
                       <button
-                        onClick={() => setEditing(cliente)}
+                        onClick={() => handleOpenEdit(cliente)}
                         className="btn btn-editar"
                       >
                         <Edit2 size={16} />
@@ -274,17 +299,17 @@ function App() {
         {isModalOpen && (
           <div className="modal-overlay">
             <div className="modal-content">
+              delete
               <div className="header-modal">
                 <h2>
                   {editing === null
-                    ? "✨ Novo Cliente"
+                    ? "Novo Cliente"
                     : `Editar: ${editing?.nome}`}
                 </h2>
                 <button className="btn-close-top" onClick={handleCloseModal}>
                   <X size={20} />
                 </button>
               </div>
-
               <form className="form" onSubmit={handleSave}>
                 <div className="form-content">
                   <input
@@ -354,12 +379,48 @@ function App() {
                     >
                       <X size={14} /> Cancelar
                     </button>
-                    <button type="submit" className="btn btn-save">
+                    <button
+                      type="submit"
+                      onClick={handleSave}
+                      className="btn btn-save"
+                    >
                       <SaveCheck size={14} /> Salvar
                     </button>
                   </div>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {deleting != null && (
+          <div className="modal-overlay ">
+            <div className="modal-content modal-delete">
+              <div className="header-modal">
+                <h2>Confirmar Exclusão</h2>
+                <button className="btn-close-top" onClick={handleCloseModal}>
+                  <X size={20} />
+                </button>
+              </div>
+
+              <p>Tem certeza que deseja excluir o cliente "{deleting.nome}"?</p>
+
+              <div className="form-buttons">
+                <button
+                  type="button"
+                  className="btn btn-cancel"
+                  onClick={handleCloseModal}
+                >
+                  <X size={14} /> Cancelar
+                </button>
+                <button
+                  type="submit"
+                  onClick={() => handleDelete(deleting)}
+                  className="btn btn-excluir"
+                >
+                  <Trash size={14} /> Excluir
+                </button>
+              </div>
             </div>
           </div>
         )}
